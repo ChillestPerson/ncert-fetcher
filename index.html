@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NCERT Q&amp;A Fetcher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE: a friendly study companion; calm, exact, no fuss.
+   IDEA: an NCERT solutions notebook, ruled pages with a red margin.
+   PICTURE: the working tool itself; the notebook page of solved questions is the hero.
+   COLOUR and TYPE: paper white, ink navy, margin red, saffron accent; Baloo 2 + Hind (Devanagari-ready).
+   LAYOUT: controls column left, notebook right; stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#eef2f7,#0f1624);--paper:light-dark(#fffdf8,#172033);--ink:light-dark(#16233f,#e6ebf5);--soft:light-dark(#5b6782,#9aa7c2);--rule:light-dark(#dbe4f0,#24304a);--red:light-dark(#d23f3f,#ff7272);--saf:light-dark(#f08c00,#ffb23e);--navy:light-dark(#1f3a75,#7fa2ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Hind,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
+.wrap{max-width:1240px;margin:0 auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{padding-bottom:8px}
+.top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 24px}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;color:var(--navy)}
+h1 span{color:var(--red)}
+.lede{margin:6px 0 0;color:var(--soft);max-width:62ch}
+.pill{border:1.5px solid var(--rule);background:var(--paper);border-radius:999px;padding:6px 14px;font-size:14px;color:var(--soft)}
+</style>
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>NCERT <span>Q&amp;A</span> Fetcher</h1>
+    <p class="lede">Class 9 · new 2026-27 books. Snap or paste the exercise, get step-by-step NCERT-style solutions, save them, export to PDF.</p>
+  </div>
+  <a class="pill" href="#library">Saved solutions ↓</a>
+</div></header>
+
+<style>
+.tool{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--paper);border:1.5px solid var(--rule);border-radius:18px;padding:18px}
+.ctl{display:grid;gap:16px;position:sticky;top:14px}
+@media(max-width:900px){.ctl{position:static}}
+.lab{font-weight:600;font-size:14px;margin-bottom:6px;display:block}
+.books{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.book{border:1.5px solid var(--rule);background:transparent;border-radius:12px;padding:8px 10px;text-align:left;min-height:52px;line-height:1.25}
+.book b{display:block;font-size:15px}.book small{color:var(--soft);font-size:13px}
+.book[aria-pressed=true]{border-color:var(--navy);background:color-mix(in srgb,var(--navy) 12%,transparent)}
+select,input[type=text],textarea{width:100%;border:1.5px solid var(--rule);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:16px;min-height:44px}
+textarea{min-height:120px;resize:vertical}
+.drop{border:2px dashed var(--rule);border-radius:14px;padding:14px;text-align:center;color:var(--soft);font-size:14px;transition:border-color .2s}
+.drop.on{border-color:var(--saf)}
+.drop label{color:var(--navy);font-weight:600;text-decoration:underline;cursor:pointer}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:64px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--rule);display:block}
+.thumbs button{position:absolute;top:-8px;right:-8px;width:26px;height:26px;border-radius:50%;border:0;background:var(--red);color:#fff;font-size:14px;line-height:1}
+.go{width:100%;min-height:52px;border:0;border-radius:14px;background:var(--red);color:#fff;font-weight:600;font-size:18px}
+.go:disabled{opacity:.55;cursor:wait}
+.ghost{border:1.5px solid var(--rule);background:transparent;border-radius:10px;min-height:44px;padding:0 14px;font-weight:500}
+.note{font-size:13px;color:var(--soft);margin:0}
+.or{display:flex;align-items:center;gap:10px;color:var(--soft);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--rule)}
+</style>
+<main class="band" style="padding-top:12px"><div class="wrap tool">
+  <form class="card ctl" id="form" autocomplete="off">
+    <div><span class="lab">Book</span><div class="books" id="books"></div></div>
+    <div><label class="lab" for="chap">Chapter</label><select id="chap"></select></div>
+    <div><label class="lab" for="ex">Exercise or section <span style="font-weight:400;color:var(--soft)">(optional)</span></label>
+      <input type="text" id="ex" placeholder="e.g. Exercise 2.3, End-of-chapter"></div>
+    <div id="photoBox">
+      <span class="lab">Textbook page photos</span>
+      <div class="drop" id="drop">Drop photos here or <label for="file">choose files</label>
+        <input type="file" id="file" accept="image/*" multiple hidden>
+        <div class="thumbs" id="thumbs"></div></div>
+    </div>
+    <div class="or" id="orLine">and / or</div>
+    <div><label class="lab" for="txt">Type or paste questions</label>
+      <textarea id="txt" placeholder="1. Plot the points (2, 3) and (−1, 4) on the Cartesian plane…"></textarea></div>
+    <button class="go" id="go" type="submit">Fetch solutions</button>
+    <p class="note" id="status" role="status">Solutions are written by AI (Google Gemini) in NCERT-solutions style. Check tricky ones against your teacher's answers.</p>
+  </form>
+
+<style>
+.nb{background:var(--paper);border-radius:18px;border:1.5px solid var(--rule);position:relative;overflow:hidden;min-height:520px;
+ background-image:linear-gradient(var(--paper),var(--paper)),repeating-linear-gradient(transparent 0 31px,var(--rule) 31px 32px);background-size:100% 76px,100% 100%;background-repeat:no-repeat,repeat;background-position:0 0,0 76px}
+.nb::before{content:"";position:absolute;top:0;bottom:0;left:clamp(34px,6vw,62px);width:2px;background:var(--red);opacity:.6}
+.nbhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:18px 18px 12px clamp(48px,8vw,82px);min-height:76px}
+.nbhead h2{font-size:clamp(22px,2.6vw,28px);color:var(--navy)}
+.nbhead p{margin:2px 0 0;color:var(--soft);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.list{padding:0 18px 24px clamp(48px,8vw,82px)}
+.q{padding:14px 0 18px;border-bottom:1.5px dashed var(--rule);animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.qn{font-family:"Baloo 2";font-weight:800;color:var(--red);font-size:17px;margin-right:6px}
+.qt{font-weight:600;font-size:17px;white-space:pre-wrap}
+.steps{margin:10px 0 0;padding-left:1.3em;display:grid;gap:6px}
+.steps li{white-space:pre-wrap}
+.steps li::marker{color:var(--soft);font-size:14px}
+.ans{margin-top:10px;display:inline-block;background:color-mix(in srgb,var(--saf) 20%,transparent);border-left:4px solid var(--saf);padding:6px 12px;border-radius:0 10px 10px 0;font-weight:600;white-space:pre-wrap}
+.qtools{margin-top:8px}.qtools button{border:0;background:none;color:var(--navy);font-size:14px;padding:6px 0;min-height:36px;text-decoration:underline}
+.empty{padding:40px clamp(48px,8vw,82px) 60px;color:var(--soft)}
+.empty h3{font-size:24px;color:var(--ink);margin-bottom:8px}
+.empty ol{padding-left:1.2em;margin:8px 0 0}
+.live{white-space:pre-wrap;font-size:14px;color:var(--soft);max-height:220px;overflow:auto;margin:0 0 12px}
+.katex{font-size:1.06em}
+</style>
+  <section class="nb" id="nb" aria-live="polite">
+    <div class="nbhead">
+      <div><h2 id="nbTitle">Your solutions</h2><p id="nbSub">Pick a book and chapter, add the questions, then fetch.</p></div>
+      <div class="acts" id="acts" hidden>
+        <button class="ghost" id="saveBtn" type="button">Save</button>
+        <button class="ghost" id="pdfBtn" type="button">Export PDF</button>
+        <button class="ghost" id="copyBtn" type="button">Copy text</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty">
+      <h3>How it works</h3>
+      <ol><li>Choose the book (Ganita Manjari, Exploration, Kaveri, Ganga…) and chapter.</li>
+        <li>Upload photos of the exercise page, or type the questions.</li>
+        <li>Press <b>Fetch solutions</b>. Every question comes back with numbered steps and a final answer.</li>
+        <li>Save it on this device or export a PDF.</li></ol>
+    </div>
+  </section>
+</div></main>
+
+<style>
+.lib h2{font-size:clamp(24px,3vw,32px);color:var(--navy);margin-bottom:4px}
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:14px}
+.set{background:var(--paper);border:1.5px solid var(--rule);border-radius:14px;padding:14px;display:grid;gap:4px;text-align:left}
+.set b{font-size:16px}.set span{color:var(--soft);font-size:14px}
+.set .row{display:flex;gap:8px;margin-top:6px}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.filter select{max-width:260px}
+</style>
+<section class="band lib" id="library"><div class="wrap">
+  <h2>Saved solutions</h2>
+  <p class="note" id="libNote">Loading the library…</p>
+  <div class="filter"><select id="libFilter" aria-label="Filter by book"><option value="">All books</option></select></div>
+  <div class="libgrid" id="lib"></div>
+</div></section>
+
+<div id="sheet" style="position:absolute;left:-10000px;top:0;width:794px;background:#fff;color:#111;padding:40px 48px;font:15px/1.6 Hind,sans-serif"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js" defer></script>
+<script>
+{
+const BOOKS=[
+ {id:'maths',name:'Ganita Manjari',sub:'Maths',n:14,known:{1:'Orienting Yourself: The Use of Coordinates',2:'Introduction to Linear Polynomials',3:'The World of Numbers',4:'Exploring Algebraic Identities',5:"I'm Up and Down, and Round and Round",6:'Measuring Space: Perimeter and Area',13:'Two Variables, One Line',14:'Math of Space: Surface Area and Volume'}},
+ {id:'sci',name:'Exploration',sub:'Science',n:13,known:{1:'Exploration: Entering the World of Secondary Science',2:'Cell: The Building Block of Life',4:'Describing Motion Around Us',5:'Exploring Mixtures and their Separation',6:'How Forces Affect Motion',7:'Work, Energy, and Simple Machines',8:'Journey Inside the Atom',13:'Earth as a System: Energy, Matter, and Life'}},
+ {id:'eng',name:'Kaveri',sub:'English',n:7,known:{}},
+ {id:'hin',name:'Ganga',sub:'Hindi',n:12,known:{}},
+ {id:'sst',name:'Understanding Society',sub:'Social Science',n:15,known:{}},
+ {id:'san',name:'Sharada',sub:'Sanskrit',n:15,known:{}}];
+const $=id=>document.getElementById(id);
+const S={book:BOOKS[0],chap:1,photos:[],cur:null,busy:false,ctl:null,canSave:true};
+const imgOK=true;
+const toB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+/* AI: calls our own Vercel function, which holds the Gemini key */
+const sample={async json(prompt,opts={}){
+  const images=opts.images?await Promise.all(opts.images.map(toB64)):[];
+  let r;
+  try{r=await fetch('/api/solve',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,images}),signal:opts.signal})}
+  catch(e){throw {code:e&&e.name==='AbortError'?'cancelled':'upstream_error'}}
+  const j=await r.json().catch(()=>null);
+  if(!r.ok||!j)throw {code:(j&&j.error)||'upstream_error'};
+  return j;}};
+/* Library: saved in this browser (localStorage) */
+const LS='nq_sets',subs=[];
+const loadAll=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return []}};
+const emit=()=>{const a=loadAll().sort((x,y)=>(y.at||0)-(x.at||0));const snap={metadata:{fromCache:false},docs:a.map(v=>({id:v.id,data:()=>v}))};subs.forEach(f=>f(snap))};
+const storeAll=a=>{localStorage.setItem(LS,JSON.stringify(a));emit()};
+const db={collection:()=>({
+  doc:id=>{id=id||Date.now().toString(36)+Math.random().toString(36).slice(2,6);return{id,
+    async set(body){const a=loadAll().filter(x=>x.id!==id);a.push(Object.assign({},body,{id}));storeAll(a)},
+    async delete(){storeAll(loadAll().filter(x=>x.id!==id))}}},
+  orderBy(){return this},limit(){return this},
+  onSnapshot(f){subs.push(f);setTimeout(emit,0);return()=>{}}})};
+/* PDF: plain browser download */
+const downloads={async save({filename,data}){const u=URL.createObjectURL(data);const a=document.createElement('a');a.href=u;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+try{const b=localStorage.getItem('nq_book');const f=BOOKS.find(x=>x.id===b);if(f)S.book=f}catch(e){}
+
+const chapName=(b,c)=>b.known[c]?`Ch ${c}: ${b.known[c]}`:`Chapter ${c}`;
+function renderBooks(){
+  $('books').innerHTML=BOOKS.map(b=>`<button type="button" class="book" data-id="${b.id}" aria-pressed="${b===S.book}"><b>${b.sub}</b><small>${b.name}</small></button>`).join('');
+  $('chap').innerHTML=Array.from({length:S.book.n},(_,i)=>`<option value="${i+1}">${chapName(S.book,i+1).replace(/&/g,'&amp;').replace(/</g,'&lt;')}</option>`).join('');
+  $('chap').value=String(Math.min(S.chap,S.book.n));
+}
+$('books').addEventListener('click',e=>{const t=e.target.closest('.book');if(!t)return;S.book=BOOKS.find(b=>b.id===t.dataset.id);S.chap=1;try{localStorage.setItem('nq_book',S.book.id)}catch(_){};renderBooks()});
+$('chap').addEventListener('change',()=>S.chap=+$('chap').value);
+renderBooks();
+$('libFilter').innerHTML+=BOOKS.map(b=>`<option value="${b.id}">${b.sub} · ${b.name}</option>`).join('');
+
+/* photos */
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+    const k=Math.min(1,1500/Math.max(img.naturalWidth,img.naturalHeight));const c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    return await new Promise(ok=>c.toBlob(ok,'image/jpeg',.82));
+  }finally{URL.revokeObjectURL(url)}
+}
+async function addFiles(files){
+  for(const f of files){if(!f.type.startsWith('image/'))continue;if(S.photos.length>=6){status('Up to 6 photos at a time.');break}
+    try{const blob=await shrink(f);S.photos.push({blob,url:URL.createObjectURL(blob)})}catch(e){status('Could not read '+f.name+'.')}}
+  renderThumbs();
+}
+function renderThumbs(){
+  $('thumbs').innerHTML=S.photos.map((p,i)=>`<figure><img src="${p.url}" alt="Page ${i+1}"><button type="button" data-i="${i}" aria-label="Remove page ${i+1}">×</button></figure>`).join('');
+}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const [p]=S.photos.splice(+b.dataset.i,1);URL.revokeObjectURL(p.url);renderThumbs()});
+$('file').addEventListener('change',e=>{addFiles([...e.target.files]);e.target.value=''});
+const drop=$('drop');
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('on')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('on')}));
+drop.addEventListener('drop',e=>addFiles([...e.dataTransfer.files]));
+document.addEventListener('paste',e=>{const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(fs.length&&imgOK){e.preventDefault();addFiles(fs)}});
+
+function status(t){$('status').textContent=t}
+
+/* prompt */
+function buildPrompt(text,nPhotos){
+  const b=S.book,c=S.chap,ex=$('ex').value.trim();
+  const lang=b.id==='hin'?'Hindi (Devanagari)':b.id==='san'?'Sanskrit questions answered in Hindi or Sanskrit as the question expects':'English';
+  return `You are an expert Class 9 teacher writing NCERT Solutions for the NEW 2026-27 NCERT textbook "${b.name}" (${b.sub}), ${chapName(b,c)}${ex?`, ${ex}`:''}, as taught under CBSE.
+
+${nPhotos?`I am sending ${nPhotos} photo(s) of the textbook page(s). Read EVERY exercise question on them in order, keeping the book's own numbering (e.g. "1", "2 (ii)", "Q3"). Ignore worked examples and body text unless they are posed as questions to the student.`:''}
+${text?`Questions typed by the student:\n"""\n${text.slice(0,20000)}\n"""`:''}
+
+For each question write a solution exactly the way a good NCERT solutions book would:
+- Clear, numbered steps a Class 9 student can follow; show every calculation and the reason for it.
+- Use only methods taught at Class 9 level. For Science and Social Science, answer in exam-ready points with key terms.
+- Put maths in LaTeX between single $ signs, e.g. $x^2 + 2x$; never use \\( or \\[.
+- Write in ${lang}.
+- If a question needs a drawing or an activity, describe what to draw or do step by step.
+- If part of a photo is unreadable, say so in that question instead of guessing.
+
+Reply with ONLY JSON in this shape:
+{"title":"short title for this set","questions":[{"no":"1","question":"full question text","steps":["step 1","step 2"],"answer":"final answer in one or two lines"}]}`;
+}
+
+function parseOut(v){
+  const qs=Array.isArray(v?.questions)?v.questions:[];
+  return {title:String(v?.title||''),questions:qs.slice(0,80).map(q=>({no:String(q?.no??''),question:String(q?.question??''),steps:(Array.isArray(q?.steps)?q.steps:[]).map(String).slice(0,40),answer:String(q?.answer??'')}))};
+}
+
+/* render */
+function math(el){try{if(window.renderMathInElement)renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}}
+function qNode(q,i){
+  const d=document.createElement('article');d.className='q';
+  const h=document.createElement('div');const n=document.createElement('span');n.className='qn';n.textContent='Q'+(q.no||i+1)+'.';
+  const t=document.createElement('span');t.className='qt';t.textContent=q.question;h.append(n,t);d.append(h);
+  if(q.steps.length){const ol=document.createElement('ol');ol.className='steps';for(const s of q.steps){const li=document.createElement('li');li.textContent=s;ol.append(li)}d.append(ol)}
+  if(q.answer){const a=document.createElement('div');a.className='ans';a.textContent='Answer: '+q.answer;d.append(a)}
+  if(sample){const tl=document.createElement('div');tl.className='qtools';const b=document.createElement('button');b.type='button';b.textContent='Explain this one more simply';b.dataset.i=i;tl.append(b);d.append(tl)}
+  math(d);return d;
+}
+function show(set){
+  S.cur=set;const L=$('list');L.textContent='';
+  $('empty').hidden=!!set;$('acts').hidden=!set;
+  if(!set){$('nbTitle').textContent='Your solutions';$('nbSub').textContent='Pick a book and chapter, add the questions, then fetch.';return}
+  const b=BOOKS.find(x=>x.id===set.book)||BOOKS[0];
+  $('nbTitle').textContent=set.title||chapName(b,set.chap);
+  $('nbSub').textContent=`${b.sub} · ${b.name} · ${chapName(b,set.chap)}${set.ex?' · '+set.ex:''} · ${set.questions.length} question${set.questions.length===1?'':'s'}`;
+  set.questions.forEach((q,i)=>L.append(qNode(q,i)));
+  $('saveBtn').hidden=!db||!S.canSave;$('saveBtn').textContent=set.id?'Saved ✓':'Save';$('saveBtn').disabled=!!set.id;
+  $('pdfBtn').hidden=!downloads;
+}
+
+/* fetch */
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  if(S.busy){S.ctl?.abort();return}
+  const text=$('txt').value.trim();
+  if(!text&&!S.photos.length){status('Add a photo of the exercise or type at least one question.');return}
+  S.busy=true;S.ctl=new AbortController();$('go').textContent='Stop';
+  $('empty').hidden=true;$('acts').hidden=true;const L=$('list');L.textContent='';
+  const live=document.createElement('p');live.className='live';live.textContent='Reading the questions and working out solutions… (maths can take a minute)';L.append(live);
+  $('nbTitle').textContent='Solving…';$('nbSub').textContent=`${S.book.sub} · ${chapName(S.book,S.chap)}`;
+  const t0=Date.now();const tick=setInterval(()=>{live.textContent='Reading the questions and working out solutions… '+Math.round((Date.now()-t0)/1000)+'s'},1000);
+  const opts={signal:S.ctl.signal};
+  if(S.photos.length&&imgOK)opts.images=S.photos.map(p=>p.blob);
+  try{
+    const v=parseOut(await sample.json(buildPrompt(text,opts.images?opts.images.length:0),opts));
+    if(!v.questions.length){live.textContent='No questions were found. Try a clearer photo or type the questions.';status('Nothing found.');return}
+    show({book:S.book.id,chap:S.chap,ex:$('ex').value.trim(),title:v.title,questions:v.questions,at:Date.now()});
+    status(`Done: ${v.questions.length} solution${v.questions.length===1?'':'s'}.`);
+  }catch(err){
+    const m={cancelled:'Stopped.',no_key:'The site owner has not added the Gemini API key in Vercel yet.',too_large:'Too much at once. Use fewer or smaller photos.',bad_key:'The Gemini API key in Vercel is not valid.',rate_limited:'Too many requests or usage limit reached. Try again in a bit.',image_rejected:'One of the photos could not be used. Try another photo.',invalid_json:'The answer came back garbled. Press Fetch again.',refused:'Claude could not answer this one. Try rewording.',session_expired:'Please sign in again.'};
+    live.textContent=m[err?.code]||'Something went wrong. Press Fetch to try again.';status(live.textContent);
+    if(!S.cur)$('nbTitle').textContent='Your solutions';
+  }finally{clearInterval(tick);S.busy=false;$('go').textContent='Fetch solutions'}
+});
+
+/* simplify one */
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('.qtools button');if(!b||!S.cur)return;const i=+b.dataset.i;const q=S.cur.questions[i];
+  b.disabled=true;b.textContent='Rewriting more simply…';
+  try{const v=await sample.json(`Re-explain this Class 9 NCERT solution for a student who found it hard. Use smaller steps and simple words, same final answer. Maths in LaTeX between single $ signs. Reply with ONLY JSON {"steps":["..."],"answer":"..."}.\n\nQuestion: ${q.question}\nCurrent steps: ${q.steps.join(' | ')}\nAnswer: ${q.answer}`);
+    const steps=(Array.isArray(v?.steps)?v.steps:[]).map(String);if(steps.length){q.steps=steps;q.answer=String(v.answer||q.answer);if(S.cur.id){S.cur.dirty=true;$('saveBtn').disabled=false;$('saveBtn').textContent='Save changes'}}
+    const old=b.closest('.q');old.replaceWith(qNode(q,i));
+  }catch(err){b.disabled=false;b.textContent=err?.code==='cancelled'?'Explain this one more simply':'Could not rewrite. Try again'}
+});
+
+/* copy */
+function asText(set){const b=BOOKS.find(x=>x.id===set.book)||BOOKS[0];return `${b.sub} · ${b.name} · ${chapName(b,set.chap)}${set.ex?' · '+set.ex:''}\n\n`+set.questions.map((q,i)=>`Q${q.no||i+1}. ${q.question}\n${q.steps.map((s,j)=>`  ${j+1}. ${s}`).join('\n')}\n  Answer: ${q.answer}`).join('\n\n')}
+$('copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(asText(S.cur));$('copyBtn').textContent='Copied ✓';setTimeout(()=>$('copyBtn').textContent='Copy text',1500)}catch(e){status('Copy was blocked by the browser.')}});
+
+/* PDF */
+const loadJs=src=>new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
+$('pdfBtn').addEventListener('click',async()=>{
+  const set=S.cur;if(!set||!downloads)return;const btn=$('pdfBtn');btn.disabled=true;btn.textContent='Making PDF…';
+  try{
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    await loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+    const b=BOOKS.find(x=>x.id===set.book)||BOOKS[0];const sh=$('sheet');sh.textContent='';
+    const h=document.createElement('h2');h.style.cssText='font:800 26px "Baloo 2",sans-serif;color:#1f3a75;margin:0 0 4px';h.textContent=set.title||chapName(b,set.chap);
+    const p=document.createElement('p');p.style.cssText='margin:0 0 18px;color:#555';p.textContent=`Class 9 · ${b.sub} · ${b.name} · ${chapName(b,set.chap)}${set.ex?' · '+set.ex:''}`;sh.append(h,p);
+    const blocks=set.questions.map((q,i)=>{const d=qNode(q,i);d.querySelector('.qtools')?.remove();d.style.cssText='animation:none;border-bottom:1px dashed #ccc;padding:10px 0 14px';sh.append(d);return d});
+    const {jsPDF}=window.jspdf;const pdf=new jsPDF({unit:'pt',format:'a4'});const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=28;
+    const canvas=await html2canvas(sh,{scale:2,backgroundColor:'#ffffff'});
+    const scale=(PW-2*M)/canvas.width;const pagePx=Math.floor((PH-2*M)/scale);
+    const top=sh.getBoundingClientRect().top;const cuts=[0,...blocks.map(d=>Math.round((d.getBoundingClientRect().bottom-top)*2))];
+    let y=0,first=true;
+    while(y<canvas.height-4){
+      let end=Math.min(y+pagePx,canvas.height);const fit=cuts.filter(c=>c>y+40&&c<=end);if(end<canvas.height&&fit.length)end=fit[fit.length-1];
+      const c=document.createElement('canvas');c.width=canvas.width;c.height=end-y;c.getContext('2d').drawImage(canvas,0,y,canvas.width,end-y,0,0,canvas.width,end-y);
+      if(!first)pdf.addPage();first=false;pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',M,M,canvas.width*scale,(end-y)*scale);y=end;
+    }
+    sh.textContent='';
+    const name=`Class9-${b.sub.replace(/\s+/g,'')}-Ch${set.chap}${set.ex?'-'+set.ex.replace(/[^A-Za-z0-9.]+/g,''):''}.pdf`;
+    await downloads.save({filename:name,data:pdf.output('blob')});status('PDF ready: '+name);
+  }catch(err){status(err?.code?'The download was not completed.':'Could not make the PDF. Try again.')}
+  finally{btn.disabled=false;btn.textContent='Export PDF'}
+});
+
+/* library */
+let ALL=[];
+function renderLib(){
+  const f=$('libFilter').value;const rows=ALL.filter(r=>!f||r.book===f);
+  $('libNote').textContent=!db?'The library needs you signed in on claude.ai.':ALL.length?`${ALL.length} saved set${ALL.length===1?'':'s'}, kept in this browser on this device.`:'Nothing saved yet. Fetch some solutions and press Save.';
+  const L=$('lib');L.textContent='';
+  for(const r of rows){const b=BOOKS.find(x=>x.id===r.book)||BOOKS[0];const c=document.createElement('div');c.className='set';
+    const t=document.createElement('b');t.textContent=r.title||chapName(b,r.chap);
+    const s=document.createElement('span');s.textContent=`${b.sub} · ${chapName(b,r.chap)}${r.ex?' · '+r.ex:''} · ${r.questions.length} Qs`;
+    const row=document.createElement('div');row.className='row';const o=document.createElement('button');o.className='ghost';o.type='button';o.textContent='Open';
+    o.onclick=()=>{show(r);$('nb').scrollIntoView({behavior:'smooth'})};row.append(o);
+    if(S.canSave){const d=document.createElement('button');d.className='ghost';d.type='button';d.textContent='Delete';let armed=false;
+      d.onclick=async()=>{if(!armed){armed=true;d.textContent='Tap again to delete';setTimeout(()=>{armed=false;d.textContent='Delete'},3000);return}
+        try{await db.collection('sets').doc(r.id).delete()}catch(e){status('Could not delete.')}};row.append(d)}
+    c.append(t,s,row);L.append(c)}
+}
+$('libFilter').addEventListener('change',renderLib);
+$('saveBtn').addEventListener('click',async()=>{
+  const set=S.cur;if(!set||!db)return;const btn=$('saveBtn');btn.disabled=true;btn.textContent='Saving…';
+  const body={book:set.book,chap:set.chap,ex:set.ex||'',title:set.title||'',questions:set.questions,at:set.at||Date.now()};
+  try{const ref=set.id?db.collection('sets').doc(set.id):db.collection('sets').doc();await ref.set(body);set.id=ref.id;set.dirty=false;btn.textContent='Saved ✓'}
+  catch(e){btn.disabled=false;btn.textContent='Save';status(e?.code==='invalid_argument'?'You can view this library but not save to it.':e?.code==='quota_exceeded'?'The library is full. Delete some old sets.':'Could not save. Try again.');if(e?.code==='invalid_argument'){S.canSave=false;btn.hidden=true}}
+});
+
+/* start */
+db.collection('sets').orderBy('at','desc').limit(200).onSnapshot(snap=>{
+  ALL=snap.docs.map(x=>{const v=x.data()||{};return{id:x.id,book:String(v.book||''),chap:+v.chap||1,ex:String(v.ex||''),title:String(v.title||''),at:+v.at||0,questions:parseOut({questions:v.questions}).questions}});
+  renderLib();
+});
+}
+</script>
+</body>
+</html>
